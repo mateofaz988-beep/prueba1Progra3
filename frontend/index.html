@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+  >
+
+  <meta
+    name="description"
+    content="Sistema de gestión de vehículos de RentaFácil"
+  >
+
+  <title>RentaFácil | Gestión de vehículos</title>
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- defer espera a que el HTML termine de cargarse -->
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <header class="encabezado">
+    <div class="contenedor encabezado__contenido">
+      <div>
+        <p class="encabezado__subtitulo">Sistema administrativo</p>
+        <h1>RentaFácil</h1>
+        <p class="encabezado__descripcion">
+          Gestión, consulta y control de vehículos disponibles.
+        </p>
+      </div>
+
+      <span id="modoAplicacion" class="insignia"></span>
+    </div>
+  </header>
+
+  <main class="contenedor contenido-principal">
+
+    <!-- Formulario principal -->
+    <section class="tarjeta">
+      <div class="titulo-seccion">
+        <div>
+          <p class="titulo-seccion__numero">01</p>
+          <h2 id="tituloFormulario">Registrar vehículo</h2>
+        </div>
+
+        <button
+          id="btnCancelarEdicion"
+          class="boton boton--secundario oculto"
+          type="button"
+        >
+          Cancelar edición
+        </button>
+      </div>
+
+      <form id="formVehiculo" novalidate>
+        <input type="hidden" id="vehiculoId">
+
+        <div class="formulario-grid">
+          <div class="campo">
+            <label for="modelo">Modelo</label>
+            <input
+              type="text"
+              id="modelo"
+              name="modelo"
+              placeholder="Ejemplo: Toyota Corolla"
+              minlength="2"
+              maxlength="100"
+              autocomplete="off"
+              required
+            >
+            <small>Ingrese la marca y el modelo del vehículo.</small>
+          </div>
+
+          <div class="campo">
+            <label for="categoria">Categoría</label>
+            <input
+              type="text"
+              id="categoria"
+              name="categoria"
+              list="listaCategorias"
+              placeholder="Ejemplo: Sedán"
+              minlength="2"
+              maxlength="50"
+              autocomplete="off"
+              required
+            >
+
+            <datalist id="listaCategorias">
+              <option value="Sedán"></option>
+              <option value="SUV"></option>
+              <option value="Camioneta"></option>
+              <option value="Deportivo"></option>
+              <option value="Económico"></option>
+              <option value="Lujo"></option>
+              <option value="Furgoneta"></option>
+            </datalist>
+          </div>
+
+          <div class="campo">
+            <label for="precioPorDia">Precio por día</label>
+
+            <div class="campo-moneda">
+              <span>$</span>
+              <input
+                type="number"
+                id="precioPorDia"
+                name="precioPorDia"
+                placeholder="0.00"
+                min="0.01"
+                step="0.01"
+                required
+              >
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="unidadesDisponibles">
+              Unidades disponibles
+            </label>
+
+            <input
+              type="number"
+              id="unidadesDisponibles"
+              name="unidadesDisponibles"
+              placeholder="0"
+              min="0"
+              step="1"
+              required
+            >
+          </div>
+
+          <div class="campo campo--completo">
+            <label for="descripcion">Descripción</label>
+
+            <textarea
+              id="descripcion"
+              name="descripcion"
+              rows="4"
+              maxlength="500"
+              placeholder="Características adicionales del vehículo..."
+            ></textarea>
+
+            <small>Campo opcional. Máximo 500 caracteres.</small>
+          </div>
+        </div>
+
+        <div class="acciones-formulario">
+          <button
+            id="btnGuardar"
+            class="boton boton--primario"
+            type="submit"
+          >
+            Guardar vehículo
+          </button>
+
+          <button
+            id="btnLimpiarFormulario"
+            class="boton boton--secundario"
+            type="button"
+          >
+            Limpiar formulario
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Consultas -->
+    <section class="tarjeta">
+      <div class="titulo-seccion">
+        <div>
+          <p class="titulo-seccion__numero">02</p>
+          <h2>Consultas y operaciones</h2>
+        </div>
+      </div>
+
+      <div class="consultas-grid">
+
+        <form id="formBuscarId" class="consulta">
+          <h3>Buscar por ID</h3>
+          <p>Consulte un vehículo específico.</p>
+
+          <label for="buscarId">Identificador</label>
+
+          <input
+            type="number"
+            id="buscarId"
+            placeholder="Ejemplo: 1"
+            min="1"
+            step="1"
+            required
+          >
+
+          <button class="boton boton--primario" type="submit">
+            Buscar vehículo
+          </button>
+        </form>
+
+        <form id="formCategoria" class="consulta">
+          <h3>Buscar por categoría</h3>
+          <p>Filtre por categoría y unidades mínimas.</p>
+
+          <label for="qCategoria">Categoría</label>
+          <input
+            type="text"
+            id="qCategoria"
+            placeholder="Ejemplo: SUV"
+            required
+          >
+
+          <label for="qMinUnidades">Unidades mínimas</label>
+          <input
+            type="number"
+            id="qMinUnidades"
+            value="0"
+            min="0"
+            step="1"
+            required
+          >
+
+          <button class="boton boton--primario" type="submit">
+            Aplicar filtro
+          </button>
+        </form>
+
+        <form id="formPrecio" class="consulta">
+          <h3>Buscar por precio</h3>
+          <p>Establezca un rango de precios diarios.</p>
+
+          <label for="qPrecioMin">Precio mínimo</label>
+          <input
+            type="number"
+            id="qPrecioMin"
+            placeholder="Ejemplo: 20"
+            min="0"
+            step="0.01"
+            required
+          >
+
+          <label for="qPrecioMax">Precio máximo</label>
+          <input
+            type="number"
+            id="qPrecioMax"
+            placeholder="Ejemplo: 100"
+            min="0"
+            step="0.01"
+            required
+          >
+
+          <button class="boton boton--primario" type="submit">
+            Aplicar filtro
+          </button>
+        </form>
+
+        <form id="formModelo" class="consulta">
+          <h3>Buscar por modelo</h3>
+          <p>La búsqueda no distingue entre mayúsculas y minúsculas.</p>
+
+          <label for="qModelo">Nombre o parte del modelo</label>
+          <input
+            type="search"
+            id="qModelo"
+            placeholder="Ejemplo: Toyota"
+            required
+          >
+
+          <button class="boton boton--primario" type="submit">
+            Buscar modelo
+          </button>
+        </form>
+
+        <form id="formEliminar" class="consulta consulta--peligro">
+          <h3>Eliminar por ID</h3>
+          <p>Esta operación eliminará permanentemente el registro.</p>
+
+          <label for="eliminarId">Identificador</label>
+          <input
+            type="number"
+            id="eliminarId"
+            placeholder="Ejemplo: 1"
+            min="1"
+            step="1"
+            required
+          >
+
+          <button class="boton boton--peligro" type="submit">
+            Eliminar vehículo
+          </button>
+        </form>
+
+      </div>
+    </section>
+
+    <!-- Resultados -->
+    <section class="tarjeta">
+      <div class="titulo-seccion titulo-seccion--resultados">
+        <div>
+          <p class="titulo-seccion__numero">03</p>
+          <h2>Vehículos registrados</h2>
+        </div>
+
+        <div class="acciones-resultados">
+          <button
+            id="btnListarTodos"
+            class="boton boton--primario"
+            type="button"
+          >
+            Listar todos
+          </button>
+
+          <button
+            id="btnLimpiarResultados"
+            class="boton boton--secundario"
+            type="button"
+          >
+            Limpiar resultados
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="mensaje"
+        class="mensaje oculto"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div id="indicadorCarga" class="cargando oculto">
+        <span class="cargando__circulo"></span>
+        <span>Procesando solicitud...</span>
+      </div>
+
+      <div class="tabla-contenedor">
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Modelo</th>
+              <th>Categoría</th>
+              <th>Descripción</th>
+              <th>Precio diario</th>
+              <th>Disponibles</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+
+          <tbody id="tablaVehiculos">
+            <tr>
+              <td colspan="7" class="tabla-vacia">
+                No existen resultados para mostrar.
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <details class="respuesta-tecnica">
+        <summary>Ver respuesta técnica</summary>
+        <pre id="respuesta">No se ha ejecutado ninguna operación.</pre>
+      </details>
+    </section>
+  </main>
+
+  <footer class="pie-pagina">
+    <div class="contenedor">
+      <p>
+        RentaFácil &copy; <span id="anioActual"></span>
+        · Sistema de gestión de vehículos
+      </p>
+    </div>
+  </footer>
+</body>
+</html>
